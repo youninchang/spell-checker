@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- CSP: Electron 보안 설정 -->
+    <meta http-equiv="Content-Security-Policy"
+      content="default-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; connect-src 'self' https://api.anthropic.com;" />
+    <title>맞춤법 검사기</title>
+    <!-- 드래그로 창 이동 (타이틀바 없는 경우) -->
+    <style>
+      * { -webkit-user-drag: none; }
+      body { margin: 0; overflow: hidden; }
+      /* Mac 트래픽 라이트 공간 확보 */
+      .titlebar-drag { -webkit-app-region: drag; }
+      .titlebar-no-drag { -webkit-app-region: no-drag; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
