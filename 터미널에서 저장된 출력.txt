@@ -1,0 +1,238 @@
+Last login: Tue Jun 16 08:01:21 on console
+waldlust_youninchang@yun-inchang-ui-Macmini ~ % cd ~/spell-checker-app
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % npm install electron@latest --save-dev
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@electron-internal/extract-zip@1.0.3',
+npm warn EBADENGINE   required: { node: '>=22.12.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.1', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@electron/get@5.0.0',
+npm warn EBADENGINE   required: { node: '>=22.12.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.1', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: 'electron@42.4.0',
+npm warn EBADENGINE   required: { node: '>= 22.12.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.1', npm: '10.8.2' }
+npm warn EBADENGINE }
+
+up to date, audited 818 packages in 2s
+
+175 packages are looking for funding
+  run `npm fund` for details
+
+13 vulnerabilities (11 high, 2 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % npm run dist:mac 
+
+> spell-checker@1.0.0 dist:mac
+> npm run build && electron-builder --mac
+
+
+> spell-checker@1.0.0 build
+> vite build
+
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+vite v5.4.21 building for production...
+(node:3657) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/waldlust_youninchang/spell-checker-app/postcss.config.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/waldlust_youninchang/spell-checker-app/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✓ 1685 modules transformed.
+dist/index.html                   0.90 kB │ gzip:  0.62 kB
+dist/assets/index-53XrqIOx.css   26.24 kB │ gzip:  5.56 kB
+dist/assets/index-BgtoHD23.js   277.05 kB │ gzip: 87.75 kB
+✓ built in 1.71s
+  • electron-builder  version=25.1.8 os=24.6.0
+  • loaded configuration  file=package.json ("build" field)
+  • writing effective config  file=dist-electron/builder-effective-config.yaml
+  • executing @electron/rebuild  electronVersion=42.4.0 arch=x64 buildFromSource=false appDir=./
+  • installing native dependencies  arch=x64
+  • completed installing native dependencies
+  • packaging       platform=darwin arch=x64 electron=42.4.0 appOutDir=dist-electron/mac
+  • skipped macOS application code signing  reason=cannot find valid "Developer ID Application" identity or custom non-Apple code signing certificate, it could cause some undefined behaviour, e.g. macOS localized description not visible, see https://electron.build/code-signing allIdentities=     0 identities found
+                                                Valid identities only
+     0 valid identities found
+  • building        target=DMG arch=x64 file=dist-electron/맞춤법 검사기-1.0.0.dmg
+  • executing @electron/rebuild  electronVersion=42.4.0 arch=arm64 buildFromSource=false appDir=./
+  • installing native dependencies  arch=arm64
+  • Detected arm64 process, HFS+ is unavailable. Creating dmg with APFS - supports Mac OSX 10.12+
+  • completed installing native dependencies
+  • packaging       platform=darwin arch=arm64 electron=42.4.0 appOutDir=dist-electron/mac-arm64
+  • skipped macOS application code signing  reason=cannot find valid "Developer ID Application" identity or custom non-Apple code signing certificate, it could cause some undefined behaviour, e.g. macOS localized description not visible, see https://electron.build/code-signing allIdentities=     0 identities found
+                                                Valid identities only
+     0 valid identities found
+  • building        target=DMG arch=arm64 file=dist-electron/맞춤법 검사기-1.0.0-arm64.dmg
+  • Detected arm64 process, HFS+ is unavailable. Creating dmg with APFS - supports Mac OSX 10.12+
+  • building block map  blockMapFile=dist-electron/맞춤법 검사기-1.0.0.dmg.blockmap
+  • building block map  blockMapFile=dist-electron/맞춤법 검사기-1.0.0-arm64.dmg.blockmap
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % rm -rf /Applications/맞춤법\ 검사기.app
+open dist-electron/
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % cd ~/spell-checker-app
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % sudo codesign --force --deep --sign - dist-electron/mac-arm64/맞춤법\ 검사기.app
+Password:
+Sorry, try again.
+Password:
+dist-electron/mac-arm64/맞춤법 검사기.app: replacing existing signature
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % sudo xattr -cr dist-electron/mac-arm64/맞춤법\ 검사기.app
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % rm -rf /Applications/맞춤법\ 검사기.app
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % cp -r dist-electron/mac-arm64/맞춤법\ 검사기.app /Applications/
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % open /Applications/맞춤법\ 검사기.app
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % cd ~/spell-checker-app
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % npm install electron@30 --save-dev --force
+npm warn using --force Recommended protections disabled.
+npm warn deprecated boolean@3.2.0: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+
+added 28 packages, removed 4 packages, changed 2 packages, and audited 842 packages in 9s
+
+181 packages are looking for funding
+  run `npm fund` for details
+
+14 vulnerabilities (12 high, 2 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % cd ~/spell-checker-app
+npm install -g vercel
+vercel
+npm warn deprecated tar@7.5.7: Old versions of tar are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+
+added 322 packages in 11s
+
+41 packages are looking for funding
+  run `npm fund` for details
+Vercel CLI 54.14.0 (Node.js 20.20.1)
+> NOTE: The Vercel CLI now collects telemetry regarding usage of the CLI.
+> This information is used to shape the CLI roadmap and prioritize features.
+> You can learn more, including how to opt-out if you'd not like to participate in this program, by visiting the following URL:
+> https://vercel.com/docs/cli/about-telemetry
+> No existing credentials found. Please log in:
+> 
+  Visit https://vercel.com/oauth/device?user_code=JFRB-PHCJ
+
+  Congratulations! You are now signed in.
+
+  To deploy something, run `vercel`.
+
+  💡 To deploy every commit automatically,
+  connect a Git Repository (vercel.link/git (https://vercel.link/git)).
+
+  Set up "~/spell-checker-app"
+? Which team? tdrgjkm29c-4438's projects
+? Link to existing project? yes
+? Which existing project do you want to link?
+❯ appfit-audit
+  kiosk-customizer
+zsh: suspended  vercel
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % cd ~/spell-checker-app
+npm install -g vercel
+vercel
+npm warn deprecated tar@7.5.7: Old versions of tar are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+
+changed 322 packages in 5s
+
+41 packages are looking for funding
+  run `npm fund` for details
+Vercel CLI 54.14.0 (Node.js 20.20.1)
+
+  Set up "~/spell-checker-app"
+? Which team? tdrgjkm29c-4438's projects
+? Link to existing project? no
+? Name? spell-checker-app
+  Detected Vite (Build Command: vite build, Output Directory: dist)
+? Customize settings? no
+? Do you want to change additional project settings? no
+  Linked      tdrgjkm29c-4438s-projects/spell-checker-app
+? Detected a repository. Connect it to this project? yes
+> Connecting GitHub repository: https://github.com/youninchang/spell-checker
+> Connected
+Error: File size limit exceeded (100 MB)
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % ^[[200~echo "node_modules" > .vercelignore
+echo "dist-electron" >> .vercelignore^[[201~                    echo "node_modules" > .vercelignore > .vercelignore
+echo "dist-electron" >> .vercelignore
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % vercel
+Vercel CLI 54.14.0 (Node.js 20.20.1)
+  Inspect     https://vercel.com/tdrgjkm29c-4438s-projects/spell-checker-app/FYRdX4yFPrajE7V8WAMcYTpbz8it
+▲ Production  https://spell-checker-qqhh6y5ff-tdrgjkm29c-4438s-projects.vercel.a▲ Production  https://spell-checker-qqhh6y5ff-tdrgjkm29c-4438s-projects.vercel.app
+▲ Aliased     https://spell-checker-app-sable.vercel.app
+
+✓ Ready in 23s
+📝  Deployed to production. Run `vercel --prod` to overwrite later (https://vercel.link/2F).
+💡  To change the domain or build command, go to https://vercel.com/tdrgjkm29c-4438s-projects/spell-checker-app/settings
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % cp ~/Downloads/spell-checker.jsx ~/spell-checker-app/src/SpellChecker.jsx
+cd ~/spell-checker-app
+git add .
+git commit -m "실시간 오타 강조 표시 추가"
+git push origin main
+cp: /Users/waldlust_youninchang/Downloads/spell-checker.jsx: No such file or directory
+[main a1c83243] 실시간 오타 강조 표시 추가
+ 9 files changed, 85 insertions(+), 18 deletions(-)
+ create mode 100644 .vercelignore
+ create mode 100644 public/icon.icns
+ create mode 100644 public/icon.svg
+Enumerating objects: 22, done.
+Counting objects: 100% (22/22), done.
+Delta compression using up to 10 threads
+Compressing objects: 100% (11/11), done.
+Writing objects: 100% (13/13), 26.22 KiB | 26.22 MiB/s, done.
+Total 13 (delta 6), reused 0 (delta 0), pack-reused 0
+remote: Resolving deltas: 100% (6/6), completed with 5 local objects.
+To https://github.com/youninchang/spell-checker.git
+   e1c3e6f3..a1c83243  main -> main
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % mkdir -p ~/spell-checker-app/api
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % cat > ~/spell-checker-app/api/chat.js << 'EOF'
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return res.status(405).end();
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': process.env.ANTHROPIC_API_KEY,
+        'anthropic-version': '2023-06-01',
+      },
+      body: JSON.stringify(req.body),
+    });
+    const data = await response.json();
+    res.status(200).json(data);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+}
+EOF
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % cd ~/spell-checker-app
+vercel env add ANTHROPIC_API_KEY
+Vercel CLI 54.14.0 (Node.js 20.20.1)
+> Sensitive values cannot be retrieved later from the dashboard or CLI.
+? Is the value a sensitive secret? yes
+? What's the value of ANTHROPIC_API_KEY? ***************************************
+*********************************************************************
+? Add ANTHROPIC_API_KEY to which Environments (select multiple)?
+Error: Please select at least one Environment
+? Add ANTHROPIC_API_KEY to which Environments (select multiple)?
+Error: Please select at least one Environment
+? Add ANTHROPIC_API_KEY to which Environments (select multiple)? Production, 
+Preview
+✅  Added Environment Variable ANTHROPIC_API_KEY to Project spell-checker-app [387ms]
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % vercel --prod
+Vercel CLI 54.14.0 (Node.js 20.20.1)
+  Inspect     https://vercel.com/tdrgjkm29c-4438s-projects/spell-checker-app/eit8rPsvXwaDjVAyduziGedx2zr8
+▲ Production  https://spell-checker-cf8amnxj1-tdrgjkm29c-4438s-projects.vercel.a▲ Production  https://spell-checker-cf8amnxj1-tdrgjkm29c-4438s-projects.vercel.app
+▲ Aliased     https://spell-checker-app-sable.vercel.app
+
+✓ Ready in 18s
+waldlust_youninchang@yun-inchang-ui-Macmini spell-checker-app % 

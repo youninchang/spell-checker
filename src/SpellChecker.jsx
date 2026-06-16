@@ -145,6 +145,130 @@ function EmptyPreview({ text }) {
 }
 
 /* ──────────────────────────────────────
+   InlineSpellEditor — 오타 강조 입력창
+────────────────────────────────────── */
+function InlineSpellEditor({ value, onChange, onCheck, typos, textareaRef }) {
+  const [activeTypo, setActiveTypo] = useState(null);
+  const [popoverPos, setPopoverPos] = useState({ x: 0, y: 0 });
+  const mirrorRef = useRef(null);
+  const wrapRef = useRef(null);
+
+  // 오타가 포함된 위치별 세그먼트로 분리
+  function buildSegments(text, typoList) {
+    if (!typoList?.length) return [{ text, isTypo: false }];
+    let result = [];
+    let remaining = text;
+    let offset = 0;
+    const sorted = [...typoList].sort((a, b) => text.indexOf(a.before) - text.indexOf(b.before));
+    const used = new Set();
+
+    for (const typo of sorted) {
+      const idx = remaining.indexOf(typo.before);
+      if (idx === -1 || used.has(typo.before)) continue;
+      used.add(typo.before);
+      if (idx > 0) result.push({ text: remaining.slice(0, idx), isTypo: false });
+      result.push({ text: typo.before, isTypo: true, typo });
+      remaining = remaining.slice(idx + typo.before.length);
+    }
+    if (remaining) result.push({ text: remaining, isTypo: false });
+    return result;
+  }
+
+  const segments = buildSegments(value, typos);
+
+  function handleMarkClick(e, typo) {
+    e.stopPropagation();
+    const rect = e.target.getBoundingClientRect();
+    const wrapRect = wrapRef.current?.getBoundingClientRect() || { left: 0, top: 0 };
+    setPopoverPos({ x: rect.left - wrapRect.left, y: rect.top - wrapRect.top - 8 });
+    setActiveTypo(prev => prev?.before === typo.before ? null : typo);
+  }
+
+  function applyTypo(typo) {
+    onChange(value.replace(typo.before, typo.after));
+    setActiveTypo(null);
+  }
+
+  return (
+    <div ref={wrapRef} className="relative" onClick={() => setActiveTypo(null)}>
+      {/* 오타 강조 오버레이 (읽기 전용 미러) */}
+      {value && typos?.length > 0 && (
+        <div
+          ref={mirrorRef}
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none rounded-xl px-3 py-3 text-sm leading-relaxed whitespace-pre-wrap break-words overflow-hidden"
+          style={{ fontFamily: "inherit", letterSpacing: "inherit", color: "transparent" }}
+        >
+          {segments.map((seg, i) =>
+            seg.isTypo ? (
+              <mark
+                key={i}
+                className="pointer-events-auto cursor-pointer rounded-sm"
+                style={{
+                  background: "transparent",
+                  borderBottom: "2px solid #EF4444",
+                  color: "transparent",
+                  position: "relative",
+                }}
+                onClick={(e) => handleMarkClick(e, seg.typo)}
+              >
+                {seg.text}
+              </mark>
+            ) : (
+              <span key={i}>{seg.text}</span>
+            )
+          )}
+        </div>
+      )}
+
+      {/* 실제 입력 textarea */}
+      <textarea
+        ref={textareaRef}
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        onKeyDown={e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) onCheck(); }}
+        placeholder="텍스트를 입력하세요  ·  Cmd+Enter로 맞춤법 검사  ·  글 다듬기 탭에서 문장 개선"
+        rows={2}
+        className="w-full min-h-[52px] max-h-[120px] resize-none text-sm leading-relaxed border border-neutral-200 rounded-xl px-3 py-3 focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-neutral-400 bg-neutral-50 placeholder:text-neutral-300 font-[inherit]"
+        style={{ caretColor: "#1A1A1A", color: typos?.length > 0 && value ? "rgba(0,0,0,0.85)" : undefined }}
+      />
+
+      {/* 오타 클릭 팝오버 */}
+      {activeTypo && (
+        <div
+          className="absolute z-50 bg-white border border-neutral-200 rounded-xl shadow-lg p-3 min-w-[180px]"
+          style={{ left: popoverPos.x, top: popoverPos.y, transform: "translateY(-100%)" }}
+          onClick={e => e.stopPropagation()}
+        >
+          <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-2">교정 제안</p>
+          <div className="flex items-center gap-2 mb-2.5">
+            <span className="text-xs text-red-500 line-through font-medium">{activeTypo.before}</span>
+            <ArrowRight className="w-3 h-3 text-neutral-300 flex-shrink-0" />
+            <span className="text-xs text-emerald-600 font-bold">{activeTypo.after}</span>
+          </div>
+          {activeTypo.tag && (
+            <span className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full mb-2
+              ${activeTypo.tag === "띄어쓰기" ? "bg-rose-50 text-rose-600" :
+                activeTypo.tag === "어미" ? "bg-amber-50 text-amber-600" :
+                activeTypo.tag === "받침" ? "bg-blue-50 text-blue-600" :
+                activeTypo.tag === "오타" ? "bg-red-50 text-red-600" :
+                "bg-neutral-100 text-neutral-500"}`}>
+              {activeTypo.tag}
+            </span>
+          )}
+          <button
+            onClick={() => applyTypo(activeTypo)}
+            className="w-full text-xs font-semibold bg-neutral-900 text-white rounded-lg py-1.5 hover:bg-neutral-700 transition-colors"
+          >
+            적용하기
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ──────────────────────────────────────
    SuggestionBar — 실시간 교정 칩
 ────────────────────────────────────── */
 function SuggestionBar({ suggestions, loading, inputLen, onApply, onDismiss }) {
@@ -224,7 +348,7 @@ function RefinePanel({ input }) {
     setLoading(true);
     setResult(null);
     try {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
+      const res = await fetch("/api/chat", {
         method:"POST",
         headers:{ "Content-Type":"application/json" },
         body: JSON.stringify({
@@ -440,21 +564,14 @@ export default function SpellChecker() {
       abortRef.current = ctrl;
       setSugLoading(true);
       try {
-        const res = await fetch("https://api.anthropic.com/v1/messages", {
+        const res = await fetch("/api/spell", {
           method:"POST", signal:ctrl.signal,
           headers:{ "Content-Type":"application/json" },
-          body: JSON.stringify({
-            model:"claude-sonnet-4-6", max_tokens:300,
-            system:`한국어 맞춤법 교정 AI. 명백한 오류만 최대 4개, 순수 JSON:
-{"suggestions":[{"before":"잘못된 표현","after":"올바른 표현","tag":"띄어쓰기"}]}
-tag: 띄어쓰기/어미/받침/외래어/오타/기타. 오류 없으면 {"suggestions":[]}`,
-            messages:[{ role:"user", content:text }],
-          }),
+          body: JSON.stringify({ text }),
         });
-        const data = await res.json();
-        const raw = data.content[0].text.trim().replace(/```json|```/g,"").trim();
-        const parsed = JSON.parse(raw);
-        setSuggestions((parsed.suggestions||[]).filter(s => s.before && s.after && s.before!==s.after && text.includes(s.before)));
+        const parsed = await res.json();
+        const sugs = (parsed.issues||[]).map(i => ({ before:i.before, after:i.after, tag:i.tag }));
+        setSuggestions(sugs.filter(s => s.before && s.after && s.before!==s.after && text.includes(s.before)));
       } catch(e) { if (e.name!=="AbortError") setSuggestions([]); }
       finally { setSugLoading(false); }
     }, 900);
@@ -470,31 +587,22 @@ tag: 띄어쓰기/어미/받침/외래어/오타/기타. 오류 없으면 {"sugg
   const filteredIssues = activeFilter === "전체" ? issues : issues.filter(i => i.tag === activeFilter);
   const tagCount = useCallback((tag) => tag==="전체" ? issues.length : issues.filter(i=>i.tag===tag).length, [issues]);
 
-  /* 맞춤법 검사 */
+  /* 맞춤법 검사 — 부산대 맞춤법 검사기 (무료) */
   async function runCheck() {
     const text = input.trim();
     if (!text) return;
     setOriginal(text); setAppliedIds(new Set()); setSelectedId(null);
     setLoading(true); setHasResult(false); setIssues([]); setActiveFilter("전체");
     try {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
-        method:"POST", headers:{ "Content-Type":"application/json" },
-        body: JSON.stringify({
-          model:"claude-sonnet-4-6", max_tokens:1000,
-          system:SPELL_SYSTEM,
-          messages:[{ role:"user", content:`아래 텍스트를 교정해주세요:\n\n${text}` }],
-        }),
+      const res = await fetch("/api/spell", {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({ text }),
       });
-      const data = await res.json();
-      const raw = data.content[0].text.trim().replace(/```json|```/g,"").trim();
-      const parsed = JSON.parse(raw);
-      const filtered = (parsed.issues||[]).filter(issue => {
-        if (issue.overCorrection) return false;
-        const bLen = issue.before.replace(/\s/g,"").length;
-        const aLen = issue.after.replace(/\s/g,"").length;
-        return aLen <= bLen*1.2+1;
-      });
-      setIssues(filtered); setCorrected(parsed.correctedText||text); setHasResult(true);
+      const parsed = await res.json();
+      setIssues(parsed.issues || []);
+      setCorrected(parsed.correctedText || text);
+      setHasResult(true);
     } catch { setHasResult(true); }
     finally { setLoading(false); }
   }
@@ -803,12 +911,13 @@ tag: 띄어쓰기/어미/받침/외래어/오타/기타. 오류 없으면 {"sugg
         {/* 입력창 + 버튼 */}
         <div className="flex items-end gap-3 px-5 pt-3 pb-2">
           <div className="flex-1 space-y-1.5">
-            <Textarea ref={textareaRef} value={input}
-              onChange={e => setInput(e.target.value)}
-              onKeyDown={e => { if (e.key==="Enter" && (e.metaKey||e.ctrlKey)) runCheck(); }}
-              placeholder="텍스트를 입력하세요  ·  Cmd+Enter로 맞춤법 검사  ·  글 다듬기 탭에서 문장 개선"
-              className="min-h-[52px] max-h-[120px] resize-none text-sm leading-relaxed border-neutral-200 rounded-xl focus-visible:ring-1 focus-visible:ring-neutral-400 focus-visible:border-neutral-400 bg-neutral-50 placeholder:text-neutral-300"
-              rows={2} />
+            <InlineSpellEditor
+              value={input}
+              onChange={setInput}
+              onCheck={runCheck}
+              typos={suggestions}
+              textareaRef={textareaRef}
+            />
             <div className="flex items-center justify-between px-1">
               <span className="text-[10px] text-neutral-300 tabular-nums">{input.length.toLocaleString()}자</span>
               {input.length>0 && (
