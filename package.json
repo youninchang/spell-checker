@@ -13,17 +13,38 @@
   "build": {
     "appId": "com.team.spell-checker",
     "productName": "맞춤법 검사기",
-    "directories": { "output": "dist-electron" },
-    "files": ["dist/**/*", "electron/**/*", "public/**/*"],
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "public/**/*"
+    ],
     "mac": {
       "category": "public.app-category.productivity",
       "icon": "public/icon.icns",
-      "target": [{ "target": "dmg", "arch": ["x64", "arm64"] }],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
       "darkModeSupport": true
     },
     "win": {
       "icon": "public/icon.ico",
-      "target": [{ "target": "nsis", "arch": ["x64"] }]
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -35,8 +56,16 @@
     "dmg": {
       "title": "맞춤법 검사기 설치",
       "contents": [
-        { "x": 130, "y": 220 },
-        { "x": 410, "y": 220, "type": "link", "path": "/Applications" }
+        {
+          "x": 130,
+          "y": 220
+        },
+        {
+          "x": 410,
+          "y": 220,
+          "type": "link",
+          "path": "/Applications"
+        }
       ]
     }
   },
@@ -47,7 +76,7 @@
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.20",
     "concurrently": "^9.0.1",
-    "electron": "^32.0.0",
+    "electron": "^30.5.1",
     "electron-builder": "^25.0.0",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.13",
